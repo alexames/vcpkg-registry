@@ -10,7 +10,7 @@
     },
     "flatbuffers-request": {
       "baseline": "0.6.0",
-      "port-version": 0
+      "port-version": 1
     },
     "flicks": {
       "baseline": "0.0.1",
