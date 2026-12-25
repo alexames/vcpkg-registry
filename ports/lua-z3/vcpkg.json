@@ -1,17 +1,22 @@
 {
   "name": "lua-z3",
   "version": "0.1.2",
-  "description": "Lua 5.4 bindings for the Z3 theorem prover",
+  "description": "Lua 5.5 bindings for the Z3 theorem prover",
   "homepage": "https://github.com/alexames/lua-z3",
   "license": "MIT",
   "dependencies": [
-    "lua",
+    "fmt",
+    "lua55",
     "luawrapper",
-    "targets",
+    {
+      "name": "targets",
+      "version>=": "0.15.0"
+    },
     "z3",
     {
       "name": "vcpkg-cmake",
       "host": true
     }
-  ]
+  ],
+  "port-version": 1
 }
