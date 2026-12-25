@@ -122,6 +122,8 @@ jobs:
 
       - name: Configure git
         run: |
+          # vcpkger.py writes Windows line endings here: do not commit them.
+          git config core.autocrlf true
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
