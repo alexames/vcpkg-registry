@@ -1,31 +1,34 @@
 vcpkg_from_github(
   OUT_SOURCE_PATH SOURCE_PATH
   REPO alexames/lua-z3
-  REF ace343323f7172f977572e0cc7007739100267e4
-  SHA512 b4cd9b4f8ff994002d012f2b5e312d0f8ff2f6f4b9382d8c58e4c9c6dfa929096adc48e01a507314db7fb5197b33d9d6aa3ea11359760cb3fc7fc88aacebe313
+  REF a59173349c2d6ed42284475e2509a27bf7d92621
+  SHA512 ae6ef10e6f2762b3a8926edf9c6d3961524fd28ea6a60013c9a469b88cb5d2d3db3dcae6df0dbd496550603c6bfbfd135e086ac4c2c44d973a46e4c96b47c89a
   HEAD_REF main
 )
 
-# vcpkg can remove the host Python from PATH during port builds.
-vcpkg_find_acquire_program(PYTHON3)
+# The library is built for one version of Lua.
+set(lua_ports "${FEATURES}")
+list(FILTER lua_ports INCLUDE REGEX "^lua(5[1-5]|jit)$")
+list(LENGTH lua_ports lua_count)
+if(NOT lua_count EQUAL 1)
+  message(FATAL_ERROR "lua-z3 needs exactly one version of Lua, but the features"
+    " are \"${FEATURES}\". The default is lua55. For another, turn off the"
+    " default features: { \"name\": \"lua-z3\", \"default-features\": false,"
+    " \"features\": [\"lua54\"] }")
+endif()
+
+# It is part of the program, and so uses the program's copy of Lua.
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
 vcpkg_cmake_configure(
-  SOURCE_PATH "${SOURCE_PATH}"
+  SOURCE_PATH "${SOURCE_PATH}/packaging"
   OPTIONS
-    "-DTARGETS_PYTHON=${PYTHON3}"
-    -DLUA_VERSION=5.5
-    -DLUA_Z3_ENABLE_INSTALL=ON
+    -DLUA_PORT=${lua_ports}
 )
-
 vcpkg_cmake_install()
+vcpkg_cmake_config_fixup()
 
-# lua-z3 is a Lua module, not a CMake library - no config files to fixup
-# and Lua loads its DLL by name, so there are no headers or import libraries.
-set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
-set(VCPKG_POLICY_DLLS_WITHOUT_LIBS enabled)
-set(VCPKG_POLICY_DLLS_IN_STATIC_LIBRARY enabled)
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include" "${CURRENT_PACKAGES_DIR}/debug/share")
 
-# Remove empty directories if they exist
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
-
+file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
