@@ -1,0 +1,64 @@
+# Installs every port that a pull request changes, as a user would.
+
+name: Test ports
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-ports-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      ports: ${{ steps.select.outputs.ports }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select the changed ports
+        id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          CHANGED=$(git diff --name-only "$BASE...HEAD")
+          PORTS=$(echo "$CHANGED" \
+            | sed -nE 's#^ports/([^/]+)/.*#\1#p; s#^versions/.-/(.+)\.json$#\1#p')
+          # A change to the test itself is tried on the ports that
+          # update-port.yml publishes.
+          if echo "$CHANGED" | grep -qE '^(test_port\.py|\.github/workflows/)'; then
+            PORTS="$PORTS flatbuffers-request lua-z3 luawrapper mathkata targets"
+          fi
+          # Leave out ports that the pull request removes.
+          LIST=$(for p in $PORTS; do [ -d "ports/$p" ] && echo "$p"; done | sort -u || true)
+          echo "$LIST"
+          echo "ports=$(echo "$LIST" | jq -Rnc '[inputs | select(. != "")]')" >> "$GITHUB_OUTPUT"
+
+  install:
+    needs: select
+    if: needs.select.outputs.ports != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        port: ${{ fromJson(needs.select.outputs.ports) }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install the port
+        env:
+          PORT: ${{ matrix.port }}
+        shell: bash
+        run: python test_port.py "$PORT" --triplet x64-windows-release

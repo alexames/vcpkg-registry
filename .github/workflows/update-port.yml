@@ -4,6 +4,9 @@
 # tag (vX.Y.Z) is pushed. The port must already exist in the registry (created
 # manually with `vcpkger.py create`).
 #
+# The updated port is installed on Windows first, and is only published if that
+# works. If it does not, fix the port with a pull request to this registry.
+#
 # ============================================================================
 # Setup
 # ============================================================================
@@ -94,7 +97,10 @@ on:
 
 jobs:
   update-port:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Parse version from tag
         id: version
@@ -107,6 +113,7 @@ jobs:
         with:
           repository: alexames/vcpkg-registry
           token: ${{ secrets.registry-token }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -130,6 +137,7 @@ jobs:
           GH_TOKEN: ${{ secrets.registry-token }}
 
       - name: Update port in registry
+        id: update
         run: |
           PORT_NAME="${{ inputs.port-name }}"
           if [ -z "$PORT_NAME" ]; then
@@ -140,8 +148,15 @@ jobs:
             --commit-hash '${{ github.sha }}' \
             --version '${{ steps.version.outputs.version }}' \
             --branch '${{ steps.branch.outputs.name }}'
+          echo "port=$PORT_NAME" >> "$GITHUB_OUTPUT"
         env:
           GITHUB_TOKEN: ${{ secrets.registry-token }}
 
+      - name: Test that the port can be installed
+        env:
+          PORT: ${{ steps.update.outputs.port }}
+        run: python test_port.py "$PORT" --triplet x64-windows-release
+
+      # Another port may have been published during the test.
       - name: Push changes to registry
-        run: git push
+        run: git pull --rebase && git push
