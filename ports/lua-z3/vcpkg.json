@@ -56,5 +56,6 @@
         "luajit"
       ]
     }
-  }
+  },
+  "port-version": 1
 }
