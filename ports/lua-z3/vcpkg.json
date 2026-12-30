@@ -1,6 +1,6 @@
 {
   "name": "lua-z3",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Lua bindings for the Z3 theorem prover, to link into a C++ program that embeds Lua",
   "homepage": "https://github.com/alexames/lua-z3",
   "license": "MIT",

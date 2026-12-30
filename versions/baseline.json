@@ -37,7 +37,7 @@
       "port-version": 2
     },
     "lua-z3": {
-      "baseline": "0.1.4",
+      "baseline": "0.2.0",
       "port-version": 0
     },
     "lua51": {
