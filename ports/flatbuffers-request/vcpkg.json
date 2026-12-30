@@ -1,6 +1,7 @@
 {
   "name": "flatbuffers-request",
   "version": "0.9.0",
+  "port-version": 1,
   "description": "Reflection-driven put/patch/delete requests for FlatBuffers binaries.",
   "homepage": "https://github.com/alexames/flatbuffers-request",
   "license": "Apache-2.0",
@@ -8,7 +9,7 @@
     "flatbuffers",
     {
       "name": "targets",
-      "version>=": "0.15.0"
+      "version>=": "0.16.1"
     },
     {
       "name": "vcpkg-cmake",
