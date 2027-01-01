@@ -81,7 +81,7 @@
       "port-version": 1
     },
     "targets": {
-      "baseline": "0.16.1",
+      "baseline": "0.17.0",
       "port-version": 0
     },
     "verovio": {
